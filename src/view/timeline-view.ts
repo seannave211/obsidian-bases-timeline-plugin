@@ -7,35 +7,31 @@ import {
 	HoverPopover,
 	QueryController,
 } from 'obsidian';
-import { buildTimeline, Direction, Timeline } from '../timeline/build';
-import type { TimelineDate } from '../timeline/dates';
 import {
-	foldKey,
-	readFolds,
-	setFolds,
-	toggleFold,
-} from '../timeline/folds';
+	buildTimeline,
+	DateGroup,
+	Direction,
+	Timeline,
+} from '../timeline/build';
+import { foldKey } from '../timeline/folds';
 import {
 	dailyNoteName,
 	formatGroupHeading,
 	formatYear,
 } from '../timeline/format';
 import { readDateText } from './read-value';
-import { Fold, renderGroup } from './render-group';
+import { addFoldAllButton, getFold } from './folding';
+import { renderGroup } from './render-group';
 
 export const TIMELINE_VIEW_TYPE = 'bases-timeline';
 export const DATE_PROPERTY_KEY = 'dateProperty';
 export const END_DATE_PROPERTY_KEY = 'endDateProperty';
 export const ALIGNMENT_KEY = 'alignment';
-const FOLDED_DATES_KEY = 'foldedDates';
 
 export class TimelineView extends BasesView implements HoverParent {
 	readonly type = TIMELINE_VIEW_TYPE;
 	hoverPopover: HoverPopover | null = null;
 	private readonly rootEl: HTMLElement;
-	/** The fold keys of the date groups on screen. */
-	private shownKeys: string[] = [];
-	private foldAllEl: HTMLButtonElement | null = null;
 
 	constructor(controller: QueryController, containerEl: HTMLElement) {
 		super(controller);
@@ -72,10 +68,6 @@ export class TimelineView extends BasesView implements HoverParent {
 		const sections = this.data.groupedData;
 		const grouped =
 			sections.length > 1 || sections.some((s) => s.hasKey());
-		const toolbarEl = this.rootEl.createDiv({
-			cls: 'bases-timeline-toolbar',
-		});
-		this.shownKeys = [];
 
 		for (const section of sections) {
 			const sectionEl = this.rootEl.createDiv({
@@ -96,7 +88,6 @@ export class TimelineView extends BasesView implements HoverParent {
 			const sectionKey = section.hasKey() ? String(section.key) : '';
 			this.renderTimeline(sectionEl, sectionKey, timeline);
 		}
-		this.renderFoldAll(toolbarEl);
 	}
 
 	/** Follows the date property in the Sort menu; newest first otherwise. */
@@ -122,26 +113,15 @@ export class TimelineView extends BasesView implements HoverParent {
 		sectionKey: string,
 		{ groups, undated }: Timeline<BasesEntry>,
 	): void {
-		let year: number | null = null;
-		let axisEl: HTMLElement | null = null;
-
+		// Groups arrive in order, so each year's groups are adjacent.
+		const years = new Map<number, DateGroup<BasesEntry>[]>();
 		for (const group of groups) {
-			if (!axisEl || group.date.year !== year) {
-				year = group.date.year;
-				parentEl.createEl('h3', {
-					cls: 'bases-timeline-year',
-					text: formatYear(year),
-				});
-				axisEl = parentEl.createDiv({ cls: 'bases-timeline-axis' });
-			}
-			const text = formatGroupHeading(group.date);
-			renderGroup(
-				axisEl,
-				text ? { text, link: dailyNoteName(group.date) } : null,
-				group.entries,
-				this,
-				this.getFold(sectionKey, group.date),
-			);
+			const yearGroups = years.get(group.date.year);
+			if (yearGroups) yearGroups.push(group);
+			else years.set(group.date.year, [group]);
+		}
+		for (const [year, yearGroups] of years) {
+			this.renderYear(parentEl, sectionKey, year, yearGroups);
 		}
 
 		if (undated.length > 0) {
@@ -152,51 +132,34 @@ export class TimelineView extends BasesView implements HoverParent {
 		}
 	}
 
-	private renderFoldAll(toolbarEl: HTMLElement): void {
-		// With no date groups there is nothing to fold.
-		if (this.shownKeys.length === 0) {
-			toolbarEl.remove();
-			return;
+	private renderYear(
+		parentEl: HTMLElement,
+		sectionKey: string,
+		year: number,
+		groups: DateGroup<BasesEntry>[],
+	): void {
+		const headerEl = parentEl.createDiv({ cls: 'bases-timeline-year' });
+		headerEl.createEl('h3', { text: formatYear(year) });
+		const updateFoldAll = addFoldAllButton(
+			headerEl,
+			groups.map((group) => foldKey(sectionKey, group.date)),
+			this,
+		);
+
+		const axisEl = parentEl.createDiv({ cls: 'bases-timeline-axis' });
+		for (const group of groups) {
+			const text = formatGroupHeading(group.date);
+			renderGroup(
+				axisEl,
+				text ? { text, link: dailyNoteName(group.date) } : null,
+				group.entries,
+				this,
+				getFold(
+					this,
+					foldKey(sectionKey, group.date),
+					updateFoldAll,
+				),
+			);
 		}
-		this.foldAllEl = toolbarEl.createEl('button', {
-			attr: { type: 'button' },
-		});
-		this.foldAllEl.addEventListener('click', () => {
-			const folds = this.readSavedFolds();
-			const fold = !this.shownKeys.every((key) => folds.has(key));
-			this.saveFolds(setFolds(folds, this.shownKeys, fold));
-			this.onDataUpdated();
-		});
-		this.updateFoldAll();
-	}
-
-	private updateFoldAll(): void {
-		const folds = this.readSavedFolds();
-		const allFolded = this.shownKeys.every((key) => folds.has(key));
-		this.foldAllEl?.setText(allFolded ? 'Unfold all' : 'Fold all');
-	}
-
-	private readSavedFolds(): Set<string> {
-		return readFolds(this.config.get(FOLDED_DATES_KEY));
-	}
-
-	private saveFolds(folds: Set<string>): void {
-		// Null removes the setting once nothing is folded.
-		this.config.set(FOLDED_DATES_KEY, folds.size > 0 ? [...folds] : null);
-	}
-
-	/** Folds are saved with this view in the .base file. */
-	private getFold(sectionKey: string, date: TimelineDate): Fold {
-		const key = foldKey(sectionKey, date);
-		this.shownKeys.push(key);
-		return {
-			folded: this.readSavedFolds().has(key),
-			toggle: () => {
-				const folds = toggleFold(this.readSavedFolds(), key);
-				this.saveFolds(folds);
-				this.updateFoldAll();
-				return folds.has(key);
-			},
-		};
 	}
 }

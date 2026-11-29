@@ -29,7 +29,7 @@ Years need four digits (`0850`). Year and year-month values must be stored in a 
 - **Group by** gives each group its own timeline.
 - A day's heading links to the note named `YYYY-MM-DD`, like `[[2026-03-05]]`. Selecting a link to a missing note creates it. Month, year and **Undated** headings are not links.
 - Select a dot to fold or unfold that date's notes. Folds are saved for each view, so folding edits the `.base` file.
-- **Fold all** above the timeline folds every date's notes, and changes to **Unfold all** once they are all folded. **Undated** notes stay visible.
+- **Fold all** in a year heading folds every date's notes in that year, and changes to **Unfold all** once they are all folded.
 - Notes with no date, or an unreadable one, are listed under **Undated**. A warning icon marks unreadable dates and ignored end dates.
 
 ## Develop
