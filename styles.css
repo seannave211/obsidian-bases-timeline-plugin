@@ -50,16 +50,89 @@
 	padding-bottom: var(--size-4-3);
 }
 
-/* The marker on the axis for each date group. */
-.bases-timeline-axis > .bases-timeline-group::before {
+/* The marker on the axis for each date group, which also folds it. The button is
+   larger than the dot it draws, to be easier to tap. */
+.bases-timeline button.bases-timeline-dot {
+	position: absolute;
+	top: -1px;
+	left: calc(-1 * var(--size-4-4) - 13px);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: none;
+	border-radius: 50%;
+	background: transparent;
+	box-shadow: none;
+	cursor: var(--cursor-link);
+}
+
+.bases-timeline-dot::before {
 	content: '';
 	position: absolute;
-	top: var(--size-2-3);
-	left: calc(-1 * var(--size-4-4) - 6px);
 	width: 10px;
 	height: 10px;
 	border-radius: 50%;
 	background: var(--interactive-accent);
+}
+
+.bases-timeline-group.is-folded .bases-timeline-dot::before {
+	box-shadow: 0 0 0 4px var(--background-modifier-border-hover);
+}
+
+.bases-timeline-dot svg {
+	width: 16px;
+	height: 16px;
+	color: var(--text-muted);
+	visibility: hidden;
+}
+
+.bases-timeline-group.is-folded .bases-timeline-dot svg {
+	transform: rotate(-90deg);
+}
+
+/* Swap the dot for a chevron on hover or keyboard focus. */
+.bases-timeline button.bases-timeline-dot:focus-visible {
+	background: var(--background-primary);
+	box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
+}
+
+.bases-timeline-dot:focus-visible::before {
+	visibility: hidden;
+}
+
+.bases-timeline-dot:focus-visible svg {
+	visibility: visible;
+}
+
+@media (hover: hover) {
+	.bases-timeline button.bases-timeline-dot:hover {
+		background: var(--background-primary);
+	}
+
+	.bases-timeline-dot:hover::before {
+		visibility: hidden;
+	}
+
+	.bases-timeline-dot:hover svg {
+		visibility: visible;
+	}
+}
+
+.bases-timeline-count {
+	display: none;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-faint);
+}
+
+.bases-timeline-group.is-folded .bases-timeline-count {
+	display: block;
+}
+
+.bases-timeline-group.is-folded .bases-timeline-entries {
+	display: none;
 }
 
 .bases-timeline-date {

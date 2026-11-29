@@ -7,20 +7,18 @@ import {
 	HoverPopover,
 	QueryController,
 } from 'obsidian';
-import {
-	buildTimeline,
-	Direction,
-	Entry,
-	Timeline,
-} from '../timeline/build';
+import { buildTimeline, Direction, Timeline } from '../timeline/build';
+import type { TimelineDate } from '../timeline/dates';
+import { foldKey, readFolds, toggleFold } from '../timeline/folds';
 import { formatGroupHeading, formatYear } from '../timeline/format';
 import { readDateText } from './read-value';
-import { renderCard } from './render-card';
+import { Fold, renderGroup } from './render-group';
 
 export const TIMELINE_VIEW_TYPE = 'bases-timeline';
 export const DATE_PROPERTY_KEY = 'dateProperty';
 export const END_DATE_PROPERTY_KEY = 'endDateProperty';
 export const ALIGNMENT_KEY = 'alignment';
+const FOLDED_DATES_KEY = 'foldedDates';
 
 export class TimelineView extends BasesView implements HoverParent {
 	readonly type = TIMELINE_VIEW_TYPE;
@@ -79,7 +77,8 @@ export class TimelineView extends BasesView implements HoverParent {
 				})),
 				direction,
 			);
-			this.renderTimeline(sectionEl, timeline);
+			const sectionKey = section.hasKey() ? String(section.key) : '';
+			this.renderTimeline(sectionEl, sectionKey, timeline);
 		}
 	}
 
@@ -103,6 +102,7 @@ export class TimelineView extends BasesView implements HoverParent {
 
 	private renderTimeline(
 		parentEl: HTMLElement,
+		sectionKey: string,
 		{ groups, undated }: Timeline<BasesEntry>,
 	): void {
 		let year: number | null = null;
@@ -117,10 +117,12 @@ export class TimelineView extends BasesView implements HoverParent {
 				});
 				axisEl = parentEl.createDiv({ cls: 'bases-timeline-axis' });
 			}
-			this.renderGroup(
+			renderGroup(
 				axisEl,
 				formatGroupHeading(group.date),
 				group.entries,
+				this,
+				this.getFold(sectionKey, group.date),
 			);
 		}
 
@@ -128,24 +130,25 @@ export class TimelineView extends BasesView implements HoverParent {
 			const undatedEl = parentEl.createDiv({
 				cls: 'bases-timeline-undated',
 			});
-			this.renderGroup(undatedEl, 'Undated', undated);
+			renderGroup(undatedEl, 'Undated', undated, this);
 		}
 	}
 
-	private renderGroup(
-		parentEl: HTMLElement,
-		heading: string | null,
-		entries: Entry<BasesEntry>[],
-	): void {
-		const groupEl = parentEl.createDiv({ cls: 'bases-timeline-group' });
-		if (heading) {
-			groupEl.createEl('h4', {
-				cls: 'bases-timeline-date',
-				text: heading,
-			});
-		}
-		for (const entry of entries) {
-			renderCard(groupEl, entry, this);
-		}
+	/** Folds are saved with this view in the .base file. */
+	private getFold(sectionKey: string, date: TimelineDate): Fold {
+		const key = foldKey(sectionKey, date);
+		const read = () => readFolds(this.config.get(FOLDED_DATES_KEY));
+		return {
+			folded: read().has(key),
+			toggle: () => {
+				const folds = toggleFold(read(), key);
+				// Null removes the setting once nothing is folded.
+				this.config.set(
+					FOLDED_DATES_KEY,
+					folds.size > 0 ? [...folds] : null,
+				);
+				return folds.has(key);
+			},
+		};
 	}
 }

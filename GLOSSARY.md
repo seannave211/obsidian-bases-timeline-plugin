@@ -20,6 +20,10 @@ _Avoid_: Start field, timestamp
 The entries that share one calendar day in the date property, whatever their times. A partial date forms its own date group.
 _Avoid_: Bucket, section
 
+**Folded**:
+A date group whose entries are hidden.
+_Avoid_: Collapsed, closed
+
 **Partial date**:
 A date known only to the month or the year, such as `1850-06` or `1850`.
 _Avoid_: Fuzzy date, approximate date
