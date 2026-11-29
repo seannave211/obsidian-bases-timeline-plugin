@@ -1,7 +1,8 @@
-import { BasesEntry, Keymap, NullValue, setIcon } from 'obsidian';
+import { BasesEntry, NullValue, setIcon } from 'obsidian';
 import type { Entry, Warning } from '../timeline/build';
 import { formatRange, formatTime } from '../timeline/format';
-import { TIMELINE_VIEW_TYPE, TimelineView } from './timeline-view';
+import { registerNavigation } from './navigation';
+import type { TimelineView } from './timeline-view';
 
 const WARNINGS: Record<Warning, string> = {
 	'bad-date': 'Unreadable date',
@@ -63,41 +64,4 @@ function renderProperties(
 		});
 		value.renderTo(valueEl, view.app.renderContext);
 	}
-}
-
-function registerNavigation(
-	cardEl: HTMLElement,
-	titleEl: HTMLElement,
-	path: string,
-	view: TimelineView,
-): void {
-	const open = (event: MouseEvent) => {
-		const target = event.target as HTMLElement;
-		// Links and controls inside property values keep their own behaviour.
-		const control = target.closest('a, button, input');
-		if (control && control !== titleEl) return;
-
-		event.preventDefault();
-		void view.app.workspace.openLinkText(
-			path,
-			'',
-			Keymap.isModEvent(event),
-		);
-	};
-
-	cardEl.addEventListener('click', open);
-	cardEl.addEventListener('auxclick', (event) => {
-		if (event.button === 1) open(event);
-	});
-	cardEl.addEventListener('mouseover', (event) => {
-		// Fire once on entering the card, not on every child element.
-		if (cardEl.contains(event.relatedTarget as Node | null)) return;
-		view.app.workspace.trigger('hover-link', {
-			event,
-			source: TIMELINE_VIEW_TYPE,
-			hoverParent: view,
-			targetEl: cardEl,
-			linktext: path,
-		});
-	});
 }

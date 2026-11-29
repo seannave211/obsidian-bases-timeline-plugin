@@ -1,7 +1,14 @@
 import { BasesEntry, setIcon } from 'obsidian';
 import type { Entry } from '../timeline/build';
+import { registerNavigation } from './navigation';
 import { renderCard } from './render-card';
 import type { TimelineView } from './timeline-view';
+
+export interface Heading {
+	text: string;
+	/** The note the heading links to, as in `[[link]]`. */
+	link?: string | null;
+}
 
 export interface Fold {
 	folded: boolean;
@@ -11,7 +18,7 @@ export interface Fold {
 
 export function renderGroup(
 	parentEl: HTMLElement,
-	heading: string | null,
+	heading: Heading | null,
 	entries: Entry<BasesEntry>[],
 	view: TimelineView,
 	fold?: Fold,
@@ -19,9 +26,7 @@ export function renderGroup(
 	const groupEl = parentEl.createDiv({ cls: 'bases-timeline-group' });
 	const dotEl = fold ? createDot(groupEl) : null;
 
-	if (heading) {
-		groupEl.createEl('h4', { cls: 'bases-timeline-date', text: heading });
-	}
+	if (heading) renderHeading(groupEl, heading, view);
 	if (fold) {
 		groupEl.createDiv({
 			cls: 'bases-timeline-count',
@@ -43,6 +48,27 @@ export function renderGroup(
 	};
 	show(fold.folded);
 	dotEl.addEventListener('click', () => show(fold.toggle()));
+}
+
+function renderHeading(
+	groupEl: HTMLElement,
+	{ text, link }: Heading,
+	view: TimelineView,
+): void {
+	const headingEl = groupEl.createEl('h4', { cls: 'bases-timeline-date' });
+	if (!link) {
+		headingEl.setText(text);
+		return;
+	}
+	const linkEl = headingEl.createEl('a', {
+		cls: 'internal-link',
+		text,
+		href: link,
+	});
+	if (!view.app.metadataCache.getFirstLinkpathDest(link, '')) {
+		linkEl.addClass('is-unresolved');
+	}
+	registerNavigation(linkEl, linkEl, link, view);
 }
 
 function createDot(groupEl: HTMLElement): HTMLButtonElement {

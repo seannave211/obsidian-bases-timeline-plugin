@@ -10,7 +10,11 @@ import {
 import { buildTimeline, Direction, Timeline } from '../timeline/build';
 import type { TimelineDate } from '../timeline/dates';
 import { foldKey, readFolds, toggleFold } from '../timeline/folds';
-import { formatGroupHeading, formatYear } from '../timeline/format';
+import {
+	dailyNoteName,
+	formatGroupHeading,
+	formatYear,
+} from '../timeline/format';
 import { readDateText } from './read-value';
 import { Fold, renderGroup } from './render-group';
 
@@ -117,9 +121,10 @@ export class TimelineView extends BasesView implements HoverParent {
 				});
 				axisEl = parentEl.createDiv({ cls: 'bases-timeline-axis' });
 			}
+			const text = formatGroupHeading(group.date);
 			renderGroup(
 				axisEl,
-				formatGroupHeading(group.date),
+				text ? { text, link: dailyNoteName(group.date) } : null,
 				group.entries,
 				this,
 				this.getFold(sectionKey, group.date),
@@ -130,7 +135,7 @@ export class TimelineView extends BasesView implements HoverParent {
 			const undatedEl = parentEl.createDiv({
 				cls: 'bases-timeline-undated',
 			});
-			renderGroup(undatedEl, 'Undated', undated, this);
+			renderGroup(undatedEl, { text: 'Undated' }, undated, this);
 		}
 	}
 

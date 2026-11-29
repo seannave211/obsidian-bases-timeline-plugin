@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { formatGroupHeading, formatRange, formatYear } from '../src/timeline/format';
+import {
+	dailyNoteName,
+	formatGroupHeading,
+	formatRange,
+	formatYear,
+} from '../src/timeline/format';
 
 test('headings leave the year to the year heading', () => {
 	assert.equal(formatYear(850), '850');
@@ -25,4 +30,10 @@ test('ranges show each end at its own precision', () => {
 		),
 		'Mar 50 – 5 Mar 2026, 09:00',
 	);
+});
+
+test('only a full date names a daily note', () => {
+	assert.equal(dailyNoteName({ year: 850, month: 3, day: 5 }), '0850-03-05');
+	assert.equal(dailyNoteName({ year: 1850, month: 6 }), null);
+	assert.equal(dailyNoteName({ year: 1850 }), null);
 });

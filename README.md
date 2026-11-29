@@ -1,6 +1,6 @@
 # Bases Timeline
 
-A vertical, chronological view for [Obsidian Bases](https://help.obsidian.md/bases), for looking back over journals, events and history. It never edits your notes, works on desktop and mobile, and needs Obsidian 1.10.0 or later.
+A vertical, chronological view for [Obsidian Bases](https://help.obsidian.md/bases), for looking back over journals, events and history. It never edits your existing notes, works on desktop and mobile, and needs Obsidian 1.10.0 or later.
 
 ## Use
 
@@ -27,6 +27,7 @@ Years need four digits (`0850`). Year and year-month values must be stored in a 
 - Add the date property to the **Sort** menu to choose oldest or newest first. The default is newest first.
 - Within a day, notes without a time come first, then timed notes in the same direction. Other sort rules break ties.
 - **Group by** gives each group its own timeline.
+- A day's heading links to the note named `YYYY-MM-DD`, like `[[2026-03-05]]`. Selecting a link to a missing note creates it. Month, year and **Undated** headings are not links.
 - Select a dot to fold or unfold that date's notes. Folds are saved for each view, so folding edits the `.base` file.
 - Notes with no date, or an unreadable one, are listed under **Undated**. A warning icon marks unreadable dates and ignored end dates.
 

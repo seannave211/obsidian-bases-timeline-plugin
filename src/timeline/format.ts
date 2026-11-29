@@ -28,6 +28,14 @@ export function formatTime(date: TimelineDate, locale?: string): string {
 	return format(date, { hour: '2-digit', minute: '2-digit' }, locale);
 }
 
+/** The `YYYY-MM-DD` name of the day's daily note; null for a partial date. */
+export function dailyNoteName({ year, month, day }: TimelineDate): string | null {
+	if (month === undefined || day === undefined) return null;
+	const pad = (part: number, length: number) =>
+		String(part).padStart(length, '0');
+	return `${pad(year, 4)}-${pad(month, 2)}-${pad(day, 2)}`;
+}
+
 /** Null for a year-only group, which sits directly under its year heading. */
 export function formatGroupHeading(
 	date: TimelineDate,
