@@ -19,6 +19,11 @@
 	margin-inline: auto 0;
 }
 
+.bases-timeline-toolbar {
+	display: flex;
+	justify-content: flex-end;
+}
+
 .bases-timeline-prompt {
 	color: var(--text-muted);
 	text-align: center;

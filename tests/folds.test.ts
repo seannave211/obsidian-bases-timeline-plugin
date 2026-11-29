@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { foldKey, readFolds, toggleFold } from '../src/timeline/folds';
+import {
+	foldKey,
+	readFolds,
+	setFolds,
+	toggleFold,
+} from '../src/timeline/folds';
 
 test('fold keys differ by section and by date precision', () => {
 	const keys = [
@@ -26,4 +31,11 @@ test('toggling folds and then unfolds without changing the original', () => {
 	assert.deepEqual([...folded], ['a']);
 	assert.deepEqual([...toggleFold(folded, 'a')], []);
 	assert.equal(none.size, 0);
+});
+
+test('folding or unfolding many keys leaves other saved folds alone', () => {
+	const saved = new Set(['hidden', 'a']);
+	assert.deepEqual([...setFolds(saved, ['a', 'b'], true)], ['hidden', 'a', 'b']);
+	assert.deepEqual([...setFolds(saved, ['a', 'b'], false)], ['hidden']);
+	assert.equal(saved.size, 2);
 });

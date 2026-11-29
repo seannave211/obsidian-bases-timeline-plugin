@@ -19,3 +19,17 @@ export function toggleFold(folds: Set<string>, key: string): Set<string> {
 	if (!next.delete(key)) next.add(key);
 	return next;
 }
+
+/** Folds or unfolds `keys`, keeping folds for groups that are not shown. */
+export function setFolds(
+	folds: Set<string>,
+	keys: string[],
+	folded: boolean,
+): Set<string> {
+	const next = new Set(folds);
+	for (const key of keys) {
+		if (folded) next.add(key);
+		else next.delete(key);
+	}
+	return next;
+}
