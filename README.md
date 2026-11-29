@@ -6,7 +6,8 @@ A vertical, chronological view for [Obsidian Bases](https://help.obsidian.md/bas
 
 1. Open a Base, add a view and select the **Timeline** layout.
 2. In the view options, set **Date property**. Optionally set **End date property**.
-3. Turn on the properties to show on each card in the **Properties** menu.
+3. Set **Alignment** to place the timeline in the center (the default), on the left or on the right.
+4. Turn on the properties to show on each card in the **Properties** menu.
 
 ## Dates
 

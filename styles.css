@@ -1,7 +1,22 @@
 .bases-timeline {
 	height: 100%;
 	overflow-y: auto;
-	padding: var(--size-4-3) var(--size-4-4);
+	/* The side padding is the gap kept in every alignment. */
+	padding: var(--size-4-3) clamp(var(--size-4-4), 5%, var(--size-4-12));
+}
+
+/* A capped width leaves room to position the timeline within the Base. */
+.bases-timeline > * {
+	max-width: var(--file-line-width, 700px);
+	margin-inline: auto;
+}
+
+.bases-timeline.is-aligned-left > * {
+	margin-inline: 0 auto;
+}
+
+.bases-timeline.is-aligned-right > * {
+	margin-inline: auto 0;
 }
 
 .bases-timeline-prompt {

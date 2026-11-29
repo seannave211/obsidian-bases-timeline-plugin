@@ -20,6 +20,7 @@ import { renderCard } from './render-card';
 export const TIMELINE_VIEW_TYPE = 'bases-timeline';
 export const DATE_PROPERTY_KEY = 'dateProperty';
 export const END_DATE_PROPERTY_KEY = 'endDateProperty';
+export const ALIGNMENT_KEY = 'alignment';
 
 export class TimelineView extends BasesView implements HoverParent {
 	readonly type = TIMELINE_VIEW_TYPE;
@@ -34,6 +35,10 @@ export class TimelineView extends BasesView implements HoverParent {
 	onDataUpdated(): void {
 		const scrollTop = this.rootEl.scrollTop;
 		this.rootEl.empty();
+		// Centred unless the view option says otherwise; see styles.css.
+		const alignment = this.config.get(ALIGNMENT_KEY);
+		this.rootEl.toggleClass('is-aligned-left', alignment === 'left');
+		this.rootEl.toggleClass('is-aligned-right', alignment === 'right');
 		this.render();
 		this.rootEl.scrollTop = scrollTop;
 	}
