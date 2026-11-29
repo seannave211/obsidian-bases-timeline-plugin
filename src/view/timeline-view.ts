@@ -143,6 +143,7 @@ export class TimelineView extends BasesView implements HoverParent {
 		const updateFoldAll = addFoldAllButton(
 			headerEl,
 			groups.map((group) => foldKey(sectionKey, group.date)),
+			formatYear(year),
 			this,
 		);
 

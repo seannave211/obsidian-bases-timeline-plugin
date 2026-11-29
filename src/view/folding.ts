@@ -38,6 +38,7 @@ export function getFold(
 export function addFoldAllButton(
 	parentEl: HTMLElement,
 	keys: string[],
+	period: string,
 	view: TimelineView,
 ): () => void {
 	const allFolded = () => {
@@ -53,7 +54,8 @@ export function addFoldAllButton(
 		const folded = allFolded();
 		setIcon(buttonEl, folded ? 'lucide-maximize' : 'lucide-minimize');
 		// The button has no text, so name it for tooltips and screen readers.
-		buttonEl.setAttribute('aria-label', folded ? 'Unfold all' : 'Fold all');
+		const action = folded ? 'Unfold' : 'Fold';
+		buttonEl.setAttribute('aria-label', `${action} all ${period} notes`);
 	};
 
 	buttonEl.addEventListener('click', () => {
