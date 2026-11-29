@@ -1,4 +1,4 @@
-import type { BasesViewConfig } from 'obsidian';
+import { BasesViewConfig, setIcon } from 'obsidian';
 import { readFolds, setFolds, toggleFold } from '../timeline/folds';
 import type { Fold } from './render-group';
 import type { TimelineView } from './timeline-view';
@@ -33,7 +33,7 @@ export function getFold(
 
 /**
  * Adds a button that folds or unfolds all of `keys`. Returns a function that
- * brings its label up to date.
+ * brings its icon and label up to date.
  */
 export function addFoldAllButton(
 	parentEl: HTMLElement,
@@ -45,11 +45,16 @@ export function addFoldAllButton(
 		return keys.every((key) => folds.has(key));
 	};
 	const buttonEl = parentEl.createEl('button', {
-		cls: 'bases-timeline-fold-all',
+		cls: 'clickable-icon',
 		attr: { type: 'button' },
 	});
-	const update = () =>
-		buttonEl.setText(allFolded() ? 'Unfold all' : 'Fold all');
+	// The icon shows what selecting the button will do.
+	const update = () => {
+		const folded = allFolded();
+		setIcon(buttonEl, folded ? 'lucide-maximize' : 'lucide-minimize');
+		// The button has no text, so name it for tooltips and screen readers.
+		buttonEl.setAttribute('aria-label', folded ? 'Unfold all' : 'Fold all');
+	};
 
 	buttonEl.addEventListener('click', () => {
 		const folds = setFolds(readSaved(view.config), keys, !allFolded());
