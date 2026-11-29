@@ -1,92 +1,46 @@
-# Obsidian Sample Plugin
+# Bases Timeline
 
-This is a sample plugin for Obsidian (https://obsidian.md).
+A vertical, chronological view for [Obsidian Bases](https://help.obsidian.md/bases), for looking back over journals, events and history. It never edits your existing notes, works on desktop and mobile, and needs Obsidian 1.10.0 or later.
 
-This project uses TypeScript to provide type checking and documentation.
-The repo depends on the latest plugin API (obsidian.d.ts) in TypeScript Definition format, which contains TSDoc comments describing what it does.
+## Use
 
-This sample plugin demonstrates some of the basic functionality the plugin API can do.
+1. Open a Base, add a view and select the **Timeline** layout.
+2. In the view options, set **Date property**. Optionally set **End date property**.
+3. Set **Alignment** to place the timeline in the center (the default), on the left or on the right.
+4. Turn on the properties to show on each card in the **Properties** menu.
 
-- Adds a ribbon icon, which shows a Notice when clicked.
-- Adds a command "Open modal (simple)" which opens a Modal.
-- Adds a plugin setting tab to the settings page.
-- Registers a global click event and outputs a Notice on click.
-- Registers a global interval which logs 'setInterval' to the console.
+## Dates
 
-## First time developing plugins?
+| Written as         | Example            |
+| ------------------ | ------------------ |
+| Year               | `1850`             |
+| Year and month     | `1850-06`          |
+| Date               | `1850-06-15`       |
+| Date and time      | `2026-03-05T17:30` |
 
-Quick starting guide for new plugin devs:
+Years need four digits (`0850`). Year and year-month values must be stored in a text or number property. In note properties, time zone offsets are ignored and dates are read as written. Dates that come from formulas follow Obsidian's own conversion. BCE years and invented calendars are not supported.
 
-- Check if [someone already developed a plugin for what you want](https://obsidian.md/plugins)! There might be an existing plugin similar enough that you can partner up with.
-- Make a copy of this repo as a template with the "Use this template" button (login to GitHub if you don't see it).
-- Clone your repo to a local development folder. For convenience, you can place this folder in your `.obsidian/plugins/your-plugin-name` folder.
-- Install NodeJS, then run `npm i` in the command line under your repo folder.
-- Run `npm run dev` to compile your plugin from `src/main.ts` to `main.js`.
-- Make changes to `src/main.ts` (or create new `.ts` files). Those changes should be automatically compiled into `main.js`.
-- Reload Obsidian to load the new version of your plugin.
-- Enable plugin in settings window.
-- For updates to the Obsidian API run `npm update` in the command line under your repo folder.
+## Order and grouping
 
-## Releasing new releases
+- Notes on the same day share a group.
+- A year or month on its own sits at the top of that year or month.
+- Add the date property to the **Sort** menu to choose oldest or newest first. The default is newest first.
+- Within a day, notes without a time come first, then timed notes in the same direction. Other sort rules break ties.
+- **Group by** gives each group its own timeline.
+- A day's heading links to the note named `YYYY-MM-DD`, like `[[2026-03-05]]`. Selecting a link to a missing note creates it. Month, year and **Undated** headings are not links.
+- Select a dot to fold or unfold that date's notes. Folds are saved for each view, so folding edits the `.base` file.
+- The chevron beside a year hides everything under it, like folding a list item, and shows how many notes are hidden. Dates keep their own folds.
+- The minimize icon in a year heading folds every date's notes in that year. Once they are all folded, it becomes a maximize icon that unfolds them.
+- Notes with no date, or an unreadable one, are listed under **Undated**. A warning icon marks unreadable dates and ignored end dates.
 
-- Update your `manifest.json` with your new version number, such as `1.0.1`, and the minimum Obsidian version required for your latest release.
-- Update your `versions.json` file with `"new-plugin-version": "minimum-obsidian-version"` so older versions of Obsidian can download an older version of your plugin that's compatible.
-- Create new GitHub release using your new version number as the "Tag version". Use the exact version number, don't include a prefix `v`. See here for an example: https://github.com/obsidianmd/obsidian-sample-plugin/releases
-- Upload the files `manifest.json`, `main.js`, `styles.css` as binary attachments. Note: The manifest.json file must be in two places, first the root path of your repository and also in the release.
-- Publish the release.
+## Develop
 
-> You can simplify the version bump process by running `npm version patch`, `npm version minor` or `npm version major` after updating `minAppVersion` manually in `manifest.json`.
-> The command will bump version in `manifest.json` and `package.json`, and add the entry for the new version to `versions.json`
-
-## Adding your plugin to the community plugin list
-
-- Check the [plugin guidelines](https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines).
-- Publish an initial version.
-- Make sure you have a `README.md` file in the root of your repo.
-- Make a pull request at https://github.com/obsidianmd/obsidian-releases to add your plugin.
-
-## How to use
-
-- Clone this repo.
-- Make sure your NodeJS is at least v18 (`node --version`).
-- `npm i` to install dependencies.
-- `npm run dev` to start compilation in watch mode.
-
-## Manually installing the plugin
-
-- Copy over `main.js`, `styles.css`, `manifest.json` to your vault `VaultFolder/.obsidian/plugins/your-plugin-id/`.
-
-## Improve code quality with eslint
-
-- [ESLint](https://eslint.org/) is a tool that analyzes your code to quickly find problems. You can run ESLint against your plugin to find common bugs and ways to improve your code.
-- This project already has eslint preconfigured, you can invoke a check by running`npm run lint`
-- Together with a custom eslint [plugin](https://github.com/obsidianmd/eslint-plugin) for Obsidan specific code guidelines.
-- A GitHub action is preconfigured to automatically lint every commit on all branches.
-
-## Funding URL
-
-You can include funding URLs where people who use your plugin can financially support it.
-
-The simple way is to set the `fundingUrl` field to your link in your `manifest.json` file:
-
-```json
-{
-	"fundingUrl": "https://buymeacoffee.com"
-}
+```bash
+npm install
+npm run dev     # rebuild on change
+npm test        # date reading, grouping and ordering
+npm run lint
+npm run build
 ```
 
-If you have multiple URLs, you can also do:
-
-```json
-{
-	"fundingUrl": {
-		"Buy Me a Coffee": "https://buymeacoffee.com",
-		"GitHub Sponsor": "https://github.com/sponsors",
-		"Patreon": "https://www.patreon.com/"
-	}
-}
-```
-
-## API Documentation
-
-See https://docs.obsidian.md
+To install by hand, copy `main.js`, `manifest.json` and `styles.css` to `<Vault>/.obsidian/plugins/bases-timeline/`.

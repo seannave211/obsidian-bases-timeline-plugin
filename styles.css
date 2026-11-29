@@ -1,8 +1,236 @@
-/*
+.bases-timeline {
+	/* Shared by the marker and the date beside it, to keep their centres level. */
+	--bases-timeline-marker-size: 24px;
+	height: 100%;
+	overflow-y: auto;
+	/* The side padding is the gap kept in every alignment. */
+	padding: var(--size-4-3) clamp(var(--size-4-4), 5%, var(--size-4-12));
+}
 
-This CSS file will be included with your plugin, and
-available in the app when your plugin is enabled.
+/* A capped width leaves room to position the timeline within the Base. */
+.bases-timeline > * {
+	max-width: var(--file-line-width, 700px);
+	margin-inline: auto;
+}
 
-If your plugin does not need CSS, delete this file.
+.bases-timeline.is-aligned-left > * {
+	margin-inline: 0 auto;
+}
 
-*/
+.bases-timeline.is-aligned-right > * {
+	margin-inline: auto 0;
+}
+
+.bases-timeline-prompt {
+	color: var(--text-muted);
+	text-align: center;
+	padding: var(--size-4-8) var(--size-4-4);
+}
+
+.bases-timeline-section + .bases-timeline-section {
+	margin-top: var(--size-4-8);
+	border-top: var(--border-width) solid var(--background-modifier-border);
+}
+
+.bases-timeline-section-heading {
+	font-size: var(--font-ui-large);
+}
+
+.bases-timeline-year {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	margin-block: var(--size-4-4) var(--size-4-2);
+}
+
+.bases-timeline-year h3 {
+	font-size: var(--font-ui-medium);
+	margin: 0;
+}
+
+/* Centre the chevron over the axis: the axis margin plus half its 2px line,
+   less half the chevron's width. */
+.bases-timeline button.bases-timeline-chevron {
+	justify-content: center;
+	width: var(--bases-timeline-marker-size);
+	height: var(--bases-timeline-marker-size);
+	margin: 0;
+	margin-inline-start: calc(
+		var(--size-4-2) + 1px - var(--bases-timeline-marker-size) / 2
+	);
+	padding: 0;
+}
+
+/* Keep the fold-all button at the far end of the year heading. */
+.bases-timeline-year button:last-child {
+	margin-inline-start: auto;
+}
+
+.bases-timeline-year-block.is-year-folded .bases-timeline-count {
+	display: inline;
+}
+
+/* A folded year hides its dates, and the button that would fold them. */
+.bases-timeline-year-block.is-year-folded .bases-timeline-axis,
+.bases-timeline-year-block.is-year-folded button:last-child {
+	display: none;
+}
+
+.bases-timeline-axis {
+	margin-left: var(--size-4-2);
+	padding-left: var(--size-4-4);
+	border-left: 2px solid var(--background-modifier-border);
+}
+
+.bases-timeline-group {
+	position: relative;
+	padding-bottom: var(--size-4-3);
+}
+
+/* The marker on the axis for each date group, which also folds it. The button is
+   larger than the dot it draws, to be easier to tap. */
+.bases-timeline button.bases-timeline-dot {
+	position: absolute;
+	top: 0;
+	left: calc(-1 * var(--size-4-4) - 13px);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--bases-timeline-marker-size);
+	height: var(--bases-timeline-marker-size);
+	margin: 0;
+	padding: 0;
+	border: none;
+	border-radius: 50%;
+	background: transparent;
+	box-shadow: none;
+	cursor: var(--cursor-link);
+}
+
+.bases-timeline-dot::before {
+	content: '';
+	position: absolute;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: var(--interactive-accent);
+}
+
+.bases-timeline-group.is-folded .bases-timeline-dot::before {
+	box-shadow: 0 0 0 4px var(--background-modifier-border-hover);
+}
+
+.bases-timeline-dot svg {
+	width: 16px;
+	height: 16px;
+	color: var(--text-muted);
+	visibility: hidden;
+}
+
+.bases-timeline-group.is-folded .bases-timeline-dot svg {
+	transform: rotate(-90deg);
+}
+
+/* Swap the dot for a chevron on hover or keyboard focus. */
+.bases-timeline button.bases-timeline-dot:focus-visible {
+	background: var(--background-primary);
+	box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
+}
+
+.bases-timeline-dot:focus-visible::before {
+	visibility: hidden;
+}
+
+.bases-timeline-dot:focus-visible svg {
+	visibility: visible;
+}
+
+@media (hover: hover) {
+	.bases-timeline button.bases-timeline-dot:hover {
+		background: var(--background-primary);
+	}
+
+	.bases-timeline-dot:hover::before {
+		visibility: hidden;
+	}
+
+	.bases-timeline-dot:hover svg {
+		visibility: visible;
+	}
+}
+
+.bases-timeline-count {
+	display: none;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-faint);
+}
+
+.bases-timeline-group.is-folded .bases-timeline-count {
+	display: block;
+}
+
+.bases-timeline-group.is-folded .bases-timeline-entries {
+	display: none;
+}
+
+.bases-timeline-date {
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
+	line-height: var(--bases-timeline-marker-size);
+	margin: 0 0 var(--size-4-1);
+}
+
+.bases-timeline-undated {
+	margin-top: var(--size-4-6);
+}
+
+.bases-timeline-card {
+	cursor: var(--cursor-link);
+	padding: var(--size-4-2) var(--size-4-3);
+	margin-bottom: var(--size-4-2);
+	border: var(--border-width) solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	background: var(--background-primary);
+	overflow-wrap: anywhere;
+	/* Skips layout for off-screen cards in large Bases. */
+	content-visibility: auto;
+	contain-intrinsic-size: auto 4em;
+}
+
+.bases-timeline-card:hover {
+	border-color: var(--background-modifier-border-hover);
+	background: var(--background-primary-alt);
+}
+
+.bases-timeline-card-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--size-4-2);
+}
+
+.bases-timeline-title {
+	font-weight: var(--font-medium);
+}
+
+.bases-timeline-warning {
+	display: flex;
+	flex-shrink: 0;
+	color: var(--text-warning);
+}
+
+.bases-timeline-when,
+.bases-timeline-property {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+}
+
+.bases-timeline-property {
+	display: flex;
+	gap: var(--size-4-2);
+}
+
+.bases-timeline-property-name {
+	flex-shrink: 0;
+	color: var(--text-faint);
+}
