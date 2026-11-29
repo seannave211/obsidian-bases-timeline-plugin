@@ -63,7 +63,7 @@ function addChevron(
 	fold: Fold,
 ): void {
 	const chevronEl = headerEl.createEl('button', {
-		cls: 'clickable-icon',
+		cls: ['clickable-icon', 'bases-timeline-chevron'],
 		attr: { type: 'button' },
 	});
 	const show = (folded: boolean) => {

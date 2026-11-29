@@ -1,4 +1,6 @@
 .bases-timeline {
+	/* Shared by the marker and the date beside it, to keep their centres level. */
+	--bases-timeline-marker-size: 24px;
 	height: 100%;
 	overflow-y: auto;
 	/* The side padding is the gap kept in every alignment. */
@@ -46,6 +48,19 @@
 	margin: 0;
 }
 
+/* Centre the chevron over the axis: the axis margin plus half its 2px line,
+   less half the chevron's width. */
+.bases-timeline button.bases-timeline-chevron {
+	justify-content: center;
+	width: var(--bases-timeline-marker-size);
+	height: var(--bases-timeline-marker-size);
+	margin: 0;
+	margin-inline-start: calc(
+		var(--size-4-2) + 1px - var(--bases-timeline-marker-size) / 2
+	);
+	padding: 0;
+}
+
 /* Keep the fold-all button at the far end of the year heading. */
 .bases-timeline-year button:last-child {
 	margin-inline-start: auto;
@@ -76,13 +91,14 @@
    larger than the dot it draws, to be easier to tap. */
 .bases-timeline button.bases-timeline-dot {
 	position: absolute;
-	top: -1px;
+	top: 0;
 	left: calc(-1 * var(--size-4-4) - 13px);
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	width: 24px;
-	height: 24px;
+	width: var(--bases-timeline-marker-size);
+	height: var(--bases-timeline-marker-size);
+	margin: 0;
 	padding: 0;
 	border: none;
 	border-radius: 50%;
@@ -160,6 +176,7 @@
 .bases-timeline-date {
 	font-size: var(--font-ui-small);
 	color: var(--text-muted);
+	line-height: var(--bases-timeline-marker-size);
 	margin: 0 0 var(--size-4-1);
 }
 
