@@ -37,7 +37,6 @@
 .bases-timeline-year {
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
 	gap: var(--size-4-2);
 	margin-block: var(--size-4-4) var(--size-4-2);
 }
@@ -45,6 +44,21 @@
 .bases-timeline-year h3 {
 	font-size: var(--font-ui-medium);
 	margin: 0;
+}
+
+/* Keep the fold-all button at the far end of the year heading. */
+.bases-timeline-year button:last-child {
+	margin-inline-start: auto;
+}
+
+.bases-timeline-year-block.is-year-folded .bases-timeline-count {
+	display: inline;
+}
+
+/* A folded year hides its dates, and the button that would fold them. */
+.bases-timeline-year-block.is-year-folded .bases-timeline-axis,
+.bases-timeline-year-block.is-year-folded button:last-child {
+	display: none;
 }
 
 .bases-timeline-axis {

@@ -5,6 +5,7 @@ import {
 	readFolds,
 	setFolds,
 	toggleFold,
+	yearFoldKey,
 } from '../src/timeline/folds';
 
 test('fold keys differ by section and by date precision', () => {
@@ -38,4 +39,9 @@ test('folding or unfolding many keys leaves other saved folds alone', () => {
 	assert.deepEqual([...setFolds(saved, ['a', 'b'], true)], ['hidden', 'a', 'b']);
 	assert.deepEqual([...setFolds(saved, ['a', 'b'], false)], ['hidden']);
 	assert.equal(saved.size, 2);
+});
+
+test('folding a year is separate from folding a year-only date group', () => {
+	assert.notEqual(yearFoldKey('', 1850), foldKey('', { year: 1850 }));
+	assert.notEqual(yearFoldKey('', 1850), yearFoldKey('travel', 1850));
 });

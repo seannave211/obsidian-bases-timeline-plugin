@@ -8,6 +8,11 @@ export function foldKey(
 	return JSON.stringify([section, year, month ?? null, day ?? null]);
 }
 
+/** Identifies a whole year within one section. */
+export function yearFoldKey(section: string, year: number): string {
+	return JSON.stringify([section, year]);
+}
+
 /** The saved value comes from a file the user can edit, so check it. */
 export function readFolds(value: unknown): Set<string> {
 	if (!Array.isArray(value)) return new Set();

@@ -13,15 +13,9 @@ import {
 	Direction,
 	Timeline,
 } from '../timeline/build';
-import { foldKey } from '../timeline/folds';
-import {
-	dailyNoteName,
-	formatGroupHeading,
-	formatYear,
-} from '../timeline/format';
 import { readDateText } from './read-value';
-import { addFoldAllButton, getFold } from './folding';
 import { renderGroup } from './render-group';
+import { renderYear } from './render-year';
 
 export const TIMELINE_VIEW_TYPE = 'bases-timeline';
 export const DATE_PROPERTY_KEY = 'dateProperty';
@@ -121,7 +115,7 @@ export class TimelineView extends BasesView implements HoverParent {
 			else years.set(group.date.year, [group]);
 		}
 		for (const [year, yearGroups] of years) {
-			this.renderYear(parentEl, sectionKey, year, yearGroups);
+			renderYear(parentEl, sectionKey, year, yearGroups, this);
 		}
 
 		if (undated.length > 0) {
@@ -129,38 +123,6 @@ export class TimelineView extends BasesView implements HoverParent {
 				cls: 'bases-timeline-undated',
 			});
 			renderGroup(undatedEl, { text: 'Undated' }, undated, this);
-		}
-	}
-
-	private renderYear(
-		parentEl: HTMLElement,
-		sectionKey: string,
-		year: number,
-		groups: DateGroup<BasesEntry>[],
-	): void {
-		const headerEl = parentEl.createDiv({ cls: 'bases-timeline-year' });
-		headerEl.createEl('h3', { text: formatYear(year) });
-		const updateFoldAll = addFoldAllButton(
-			headerEl,
-			groups.map((group) => foldKey(sectionKey, group.date)),
-			formatYear(year),
-			this,
-		);
-
-		const axisEl = parentEl.createDiv({ cls: 'bases-timeline-axis' });
-		for (const group of groups) {
-			const text = formatGroupHeading(group.date);
-			renderGroup(
-				axisEl,
-				text ? { text, link: dailyNoteName(group.date) } : null,
-				group.entries,
-				this,
-				getFold(
-					this,
-					foldKey(sectionKey, group.date),
-					updateFoldAll,
-				),
-			);
 		}
 	}
 }

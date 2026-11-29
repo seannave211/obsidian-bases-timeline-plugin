@@ -21,7 +21,7 @@ The entries that share one calendar day in the date property, whatever their tim
 _Avoid_: Bucket, section
 
 **Folded**:
-A date group whose entries are hidden.
+A date group whose entries are hidden, or a year whose date groups are all hidden.
 _Avoid_: Collapsed, closed
 
 **Partial date**:
